@@ -76,6 +76,11 @@ main .wrap{padding-top:22px;padding-bottom:60px}
 .photos figure{flex:none;margin:0;position:relative;scroll-snap-align:start}
 .photos img{height:150px;border-radius:10px;display:block}
 .photos .x{position:absolute;top:6px;right:6px;min-height:36px;padding:0 10px;background:rgba(0,0,0,.6);color:#fff;border:0}
+.photos .pc{display:flex;gap:4px;justify-content:center;align-items:center;margin-top:4px}
+.photos .pc button{min-height:34px;min-width:38px;padding:0 8px;font-size:14px}
+.photos .pc .main{font-size:13px;font-weight:700;color:var(--red);padding:0 4px}
+#ePhotos figure{min-width:120px;text-align:center}
+#ePhotos img{margin:0 auto}
 .hero{aspect-ratio:16/8;background:var(--line);overflow:hidden}
 .hero img{width:100%;height:100%;object-fit:cover}
 .view h2.t{font-size:clamp(30px,5vw,44px);margin:18px 0 4px}
@@ -151,7 +156,7 @@ details{margin-top:12px}summary{cursor:pointer}
     <label for="fMeth">Method <span class="small">— one step per line</span></label><textarea id="fMeth" rows="10"></textarea>
     <label for="fNotes">Notes</label><textarea id="fNotes" rows="4"></textarea>
     <label for="fSrc">Source <span class="small">— website or book</span></label><input id="fSrc" placeholder="https://…">
-    <label>Photos</label>
+    <label>Photos <span class="small">— the main photo shows on the recipe card; use ◀ ▶ to change the order</span></label>
     <div class="photos" id="ePhotos"></div>
     <input id="fPhoto" type="file" accept="image/*" multiple aria-label="Add photos">
     <div class="status" id="eStatus"></div>
@@ -442,9 +447,9 @@ function fillCatSelect(sel){
   $("fCat").value=sel&&opts.includes(sel)?sel:(filter!=="All"?filter:opts[0]);
 }
 function renderEPhotos(){
-  $("ePhotos").innerHTML=ePhotos.map((p,i)=>`<figure><img alt="" src="${esc(p.preview||blob(p.id))}"><button type="button" class="x" data-rm="${i}" aria-label="Remove photo">✕</button></figure>`).join("");
+  $("ePhotos").innerHTML=ePhotos.map((p,i)=>`<figure><img alt="" src="${esc(p.preview||blob(p.id))}"><button type="button" class="x" data-rm="${i}" aria-label="Remove photo">✕</button><div class="pc">${i>0?`<button type="button" data-mv="${i}" data-to="${i-1}" aria-label="Move photo left">◀</button>`:""}${i===0?`<span class="main">★ Main</span>`:`<button type="button" data-mv="${i}" data-to="0">Make main</button>`}${i<ePhotos.length-1?`<button type="button" data-mv="${i}" data-to="${i+1}" aria-label="Move photo right">▶</button>`:""}</div></figure>`).join("");
 }
-$("ePhotos").addEventListener("click",e=>{const b=e.target.closest("[data-rm]");if(b){ePhotos.splice(+b.dataset.rm,1);renderEPhotos()}});
+$("ePhotos").addEventListener("click",e=>{const b=e.target.closest("[data-rm]");if(b){ePhotos.splice(+b.dataset.rm,1);renderEPhotos();return}const m=e.target.closest("[data-mv]");if(m){const [p]=ePhotos.splice(+m.dataset.mv,1);ePhotos.splice(+m.dataset.to,0,p);renderEPhotos()}});
 function openEditor(r){
   r=r||{};
   editing=r.id||null;
