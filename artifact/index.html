@@ -66,6 +66,9 @@ main .wrap{padding-top:22px;padding-bottom:60px}
 .sh{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
 .sh h2{font-size:28px}
 .sb{padding:4px 20px 22px}
+.send{display:grid;gap:10px;padding-top:18px}
+.send .btn{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600;text-decoration:none;color:inherit}
+.send .pri{min-height:48px}
 .sf{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;padding:14px 20px;border-top:1px solid var(--line);position:sticky;bottom:0;background:var(--bg)}
 .row2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:0 14px}
 .photos{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 0}
@@ -185,6 +188,18 @@ main .wrap{padding-top:22px;padding-bottom:60px}
 </div></div>
 
 <!-- confirm -->
+<div class="ov" id="ovSend" role="dialog" aria-modal="true" aria-label="Send recipe"><div class="sheet" style="max-width:440px">
+  <div class="sh"><h2>Send recipe</h2><button type="button" class="ghost" data-close>Close</button></div>
+  <div class="sb send">
+    <p class="small" id="sWhat" style="margin:0"></p>
+    <button type="button" class="pri" id="sShare" hidden>Share (Messages, WhatsApp, Mail…)</button>
+    <a class="btn" id="sSms" rel="noopener">Text message</a>
+    <a class="btn" id="sMail" rel="noopener">Email</a>
+    <button type="button" id="sCopy">Copy recipe text</button>
+    <p class="small" id="sStatus" role="status" style="margin:0;min-height:1.4em"></p>
+  </div>
+</div></div>
+
 <div class="ov" id="ovAsk" role="alertdialog" aria-modal="true"><div class="sheet" style="max-width:420px">
   <div class="sb"><p id="askMsg" style="font-size:18px;margin-top:20px"></p></div>
   <div class="sf"><button type="button" data-close>Cancel</button><button type="button" class="pri" id="askOk">Delete</button></div>
@@ -302,7 +317,7 @@ function showRecipe(id){
   const ph=r.photos||[];
   const src=r.source||"";
   $("view").innerHTML=`<div class="sh"><span class="cat">${esc(r.category)}</span><div class="acts">
-      ${readOnly?"":`<button type="button" id="vEdit">Edit</button><button type="button" id="vDel">Delete</button>`}<button type="button" class="ghost" data-close>Close</button></div></div>
+      <button type="button" id="vSend">Send</button>${readOnly?"":`<button type="button" id="vEdit">Edit</button><button type="button" id="vDel">Delete</button>`}<button type="button" class="ghost" data-close>Close</button></div></div>
     ${ph[0]?`<div class="hero"><img alt="" src="${esc(blob(ph[0].id))}"></div>`:""}
     <div class="sb">
       <h2 class="t">${esc(r.title||"Untitled")}</h2>
@@ -335,12 +350,55 @@ function showRecipe(id){
   $("vMulIn").oninput=e=>{const v=parseFloat(String(e.target.value).replace(",","."));if(v>0){scale.mul=v;draw()}};
   $("vUnit").onclick=e=>{const b=e.target.closest("[data-u]");if(b){scale.unit=b.dataset.u;try{localStorage.setItem("rb-unit",scale.unit)}catch{}draw()}};
   draw();
+  $("vSend").onclick=()=>openSend(r);
   const ve=$("vEdit");if(ve)ve.onclick=()=>{close("ovView");openEditor(r)};
   const vd=$("vDel");if(vd)vd.onclick=()=>ask(`Delete “${r.title||"this recipe"}”? This cannot be undone.`,async()=>{
     try{await db.collection("recipes").doc(r.id).delete();close("ovView")}catch(e){alertMsg("Could not delete: "+(e.message||e.code))}
   });
 }
 function alertMsg(m){ask(m,null,"OK")}
+
+/* ---------- send one recipe ---------- */
+function recipeText(r){
+  const out=[(r.title||"Recipe").toUpperCase()];
+  const info=$("vServ")?$("vServ").textContent:"";if(info)out.push(info);
+  const il=lines(r.ingredients).map(l=>"- "+convertLine(l,scale.mul,scale.unit));
+  if(il.length)out.push("","INGREDIENTS"+(scale.mul!==1?" (x"+fmtNum(scale.mul)+")":""),...il);
+  const ml=lines(r.method).map((l,i)=>(i+1)+". "+l.replace(/^\d+[.)]\s*/,""));
+  if(ml.length)out.push("","METHOD",...ml);
+  if(r.notes)out.push("","NOTES",String(r.notes).trim());
+  if(r.source)out.push("","Source: "+r.source);
+  return out.join("\n");
+}
+async function openSend(r){
+  const text=recipeText(r),title=r.title||"Recipe";
+  const inFrame=window.top!==window;
+  $("sWhat").textContent="Sends \u201C"+title+"\u201D"+(scale.mul!==1?" at "+fmtNum(scale.mul)+"\u00D7 quantities":"")+".";
+  $("sStatus").textContent="";
+  for(const [id,href] of [["sMail","mailto:?subject="+encodeURIComponent(title)+"&body="+encodeURIComponent(text)],["sSms","sms:?&body="+encodeURIComponent(text)]]){
+    const a=$(id);a.href=href;if(inFrame)a.target="_blank";else a.removeAttribute("target");
+  }
+  let file=null;
+  const sh=$("sShare");
+  sh.hidden=!navigator.share;
+  sh.onclick=async()=>{
+    const data={title,text};
+    if(file&&navigator.canShare&&navigator.canShare({files:[file]}))data.files=[file];
+    try{await navigator.share(data);close("ovSend")}
+    catch(e){if(e&&e.name!=="AbortError")$("sStatus").textContent="Sharing is not available here. Use Text message, Email or Copy."}
+  };
+  $("sCopy").onclick=async()=>{
+    let ok=false;
+    try{await navigator.clipboard.writeText(text);ok=true}catch{}
+    if(!ok){const t=document.createElement("textarea");t.value=text;t.style.position="fixed";t.style.opacity="0";document.body.appendChild(t);t.select();try{ok=document.execCommand("copy")}catch{}t.remove()}
+    $("sStatus").textContent=ok?"Copied. Paste it into any message or email.":"Could not copy on this device.";
+  };
+  open("ovSend");
+  const ph=(r.photos||[])[0];
+  if(ph&&navigator.share){
+    try{const b=await(await fetch(blob(ph.id))).blob();file=new File([b],"photo."+((b.type.split("/")[1]||"jpg").replace("jpeg","jpg")),{type:b.type||"image/jpeg"})}catch{}
+  }
+}
 
 /* ---------- editor ---------- */
 function fillCatSelect(sel){
