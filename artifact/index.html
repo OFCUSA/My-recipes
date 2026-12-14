@@ -193,8 +193,10 @@ main .wrap{padding-top:22px;padding-bottom:60px}
   <div class="sb send">
     <p class="small" id="sWhat" style="margin:0"></p>
     <button type="button" class="pri" id="sShare" hidden>Share (Messages, WhatsApp, Mail…)</button>
-    <a class="btn" id="sSms" rel="noopener">Text message</a>
-    <a class="btn" id="sMail" rel="noopener">Email</a>
+    <a class="btn" id="sGmail" target="_blank" rel="noopener">Gmail</a>
+    <a class="btn" id="sWa" target="_blank" rel="noopener">WhatsApp</a>
+    <a class="btn" id="sSms" rel="noopener">Text message (phone)</a>
+    <a class="btn" id="sMail" rel="noopener">Email app</a>
     <button type="button" id="sCopy">Copy recipe text</button>
     <p class="small" id="sStatus" role="status" style="margin:0;min-height:1.4em"></p>
   </div>
@@ -375,6 +377,8 @@ async function openSend(r){
   const inFrame=window.top!==window;
   $("sWhat").textContent="Sends \u201C"+title+"\u201D"+(scale.mul!==1?" at "+fmtNum(scale.mul)+"\u00D7 quantities":"")+".";
   $("sStatus").textContent="";
+  $("sGmail").href="https://mail.google.com/mail/?view=cm&fs=1&su="+encodeURIComponent(title)+"&body="+encodeURIComponent(text);
+  $("sWa").href="https://wa.me/?text="+encodeURIComponent(text);
   for(const [id,href] of [["sMail","mailto:?subject="+encodeURIComponent(title)+"&body="+encodeURIComponent(text)],["sSms","sms:?&body="+encodeURIComponent(text)]]){
     const a=$(id);a.href=href;if(inFrame)a.target="_blank";else a.removeAttribute("target");
   }
@@ -385,7 +389,7 @@ async function openSend(r){
     const data={title,text};
     if(file&&navigator.canShare&&navigator.canShare({files:[file]}))data.files=[file];
     try{await navigator.share(data);close("ovSend")}
-    catch(e){if(e&&e.name!=="AbortError")$("sStatus").textContent="Sharing is not available here. Use Text message, Email or Copy."}
+    catch(e){if(e&&e.name!=="AbortError")$("sStatus").textContent="Sharing is not available here. Use Gmail, WhatsApp or Copy."}
   };
   $("sCopy").onclick=async()=>{
     let ok=false;
