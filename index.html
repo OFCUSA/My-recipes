@@ -665,8 +665,25 @@ const EXT={"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/gif":
 const MIME={jpg:"image/jpeg",jpeg:"image/jpeg",png:"image/png",webp:"image/webp",gif:"image/gif"};
 async function gh(method,path,body){
   const r=await fetch(`https://api.github.com/repos/${ghRepo()}${path}`,{method,headers:{Authorization:"Bearer "+ls(GHK),Accept:"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28",...(body?{"Content-Type":"application/json"}:{})},body:body?JSON.stringify(body):undefined,cache:"no-store"});
-  if(!r.ok){const e=new Error(r.status===401?"GitHub key not valid":r.status===404?"GitHub storage not found (check the key's access)":"GitHub error "+r.status);e.status=r.status;throw e}
+  if(!r.ok){const e=new Error(r.status===401?"GitHub key not valid":r.status===404?"GitHub storage not found (check the key's access)":r.status===403?"the GitHub key is missing a permission (Contents: Read and write)":"GitHub error "+r.status);e.status=r.status;throw e}
   const t=await r.text();return t?JSON.parse(t):null;
+}
+// explains in plain words why the key does not work; null when nothing wrong is found
+async function ghDiagnose(){
+  const k=ls(GHK),repo=ghRepo();
+  if(/^sk-ant-/.test(k))return "That is your Claude key, not a GitHub key. Paste the GitHub key here (it starts with github_pat_).";
+  if(!/^(github_pat_|ghp_)\w+$/.test(k))return "This does not look like a complete GitHub key. A GitHub key starts with github_pat_ and has no spaces. Copy it again from GitHub and paste all of it.";
+  if(!/^[\w.-]+\/[\w.-]+$/.test(repo))return `The storage name "${repo}" is not right. It should be ${DEF_REPO}.`;
+  const H={Authorization:"Bearer "+k,Accept:"application/vnd.github+json"};
+  const get=async u=>{try{return (await fetch("https://api.github.com"+u,{headers:H,cache:"no-store"})).status}catch{return 0}};
+  const u=await get("/user");
+  if(u===0)return "Could not reach GitHub. Check the internet connection and try again.";
+  if(u===401)return "GitHub says this key is not valid: it was copied incompletely, deleted, or has expired. Make a new key and paste all of it.";
+  const r=await get("/repos/"+repo);
+  if(r===404||r===403)return `The key works, but it is not allowed to open ${repo}. On GitHub, open the key's settings: Resource owner must be OFCUSA, and under Repository access choose "Only select repositories" and add My-recipes-data. Then save the key's settings.`;
+  const c=await get("/repos/"+repo+"/contents/categories.json");
+  if(c===403||c===404)return `The key can see ${repo} but cannot read the recipes. On GitHub, open the key's settings, find Repository permissions, set Contents to "Read and write", then save.`;
+  return null;
 }
 const encPath=p=>p.split("/").map(encodeURIComponent).join("/");
 async function ghPut(path,b64,sha,msg){
@@ -799,10 +816,11 @@ $("bGh").onclick=async()=>{
   const st=$("gStatus");st.className="status";
   if(!ghOn()){st.textContent="GitHub key removed: recipes stay on this device only.";syncNote("Saved on this device only.");return}
   st.textContent="Syncing…";await syncNow();st.textContent=$("sync").textContent;st.className=$("sync").className==="syncerr"?"status err":"status";
+  if($("sync").className==="syncerr"){st.textContent="Checking what is wrong…";const why=await ghDiagnose();st.textContent=why||$("sync").textContent;if(why)syncNote("Not synced: "+why,true)}
 };
 $("bSet").addEventListener("click",()=>{$("fGh").value=ls(GHK);$("fRepo").value=ghRepo();$("gStatus").textContent=ghOn()?"A GitHub key is saved on this device.":"No GitHub key yet."});
 $("bSet").onclick=()=>{$("fKey").value=getKey();$("kStatus").textContent=getKey()?"A key is saved on this device.":"No key saved yet.";$("bStatus").textContent="";open("ovSet")};
-$("bKey").onclick=()=>{const v=$("fKey").value.trim();try{v?localStorage.setItem(KEY,v):localStorage.removeItem(KEY);$("kStatus").textContent=v?"Saved on this device.":"Key removed."}catch{$("kStatus").textContent="This browser won't let the page save the key."}};
+$("bKey").onclick=()=>{const v=$("fKey").value.trim();if(/^(github_pat_|ghp_)/.test(v)){$("fKey").value=getKey();$("kStatus").textContent="That is a GitHub key, not a Claude key. Paste it in the GitHub key box further down and press Save & sync now.";return}try{v?localStorage.setItem(KEY,v):localStorage.removeItem(KEY);$("kStatus").textContent=v?"Saved on this device.":"Key removed."}catch{$("kStatus").textContent="This browser won't let the page save the key."}};
 $("bExport").onclick=async()=>{
   const st=$("bStatus");st.className="status";st.textContent="Preparing backup…";
   try{
