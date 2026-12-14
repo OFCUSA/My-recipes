@@ -15,7 +15,7 @@ A personal recipe book that runs in any web browser.
 
 ## Where your data lives
 
-Recipes and photos are saved in the browser of each device (IndexedDB). Use **Settings & backup → Download backup**
+Recipes and photos are kept in the browser of each device and, once a GitHub key is added in **Settings & backup**, synced through the private repository `OFCUSA/My-recipes-data` so every device shows the same recipes. Use **Settings & backup → Download backup**
 regularly, and **Restore from backup** to move recipes to another device.
 
 Screenshot and website import use Claude through your own Anthropic API key, entered in **Settings & backup**.

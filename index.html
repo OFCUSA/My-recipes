@@ -104,6 +104,7 @@ main .wrap{padding-top:22px;padding-bottom:60px}
 .small{font-size:13px;color:var(--mute)}
 .btnlike{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:16px;margin:0;cursor:pointer}
 details{margin-top:12px}summary{cursor:pointer}
+.syncerr{color:var(--red)}
 .catlist{display:grid;gap:8px;margin-top:10px}
 .catlist div{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:4px 4px 4px 14px}
 @media(prefers-reduced-motion:no-preference){.rc{transition:transform .15s}.rc:hover{transform:translateY(-3px)}}
@@ -124,6 +125,7 @@ details{margin-top:12px}summary{cursor:pointer}
 </div></div>
 <main><div class="wrap">
   <div id="warn"></div>
+  <p id="sync" class="small" style="margin:0 0 14px"></p>
   <div class="grid" id="grid"></div>
   <div class="empty" id="empty" hidden></div>
 </div></main>
@@ -196,6 +198,14 @@ details{margin-top:12px}summary{cursor:pointer}
     <p class="note">Import from a screenshot or a website uses Claude through your own Anthropic API key (create one at console.anthropic.com → API keys). It is kept only in this browser on this device and sent only to Anthropic. Each import costs a few cents.</p>
     <div style="display:flex;gap:10px"><input id="fKey" type="password" autocomplete="off" placeholder="sk-ant-…" aria-label="Claude API key"><button type="button" class="pri" id="bKey">Save</button></div>
     <div class="status" id="kStatus"></div>
+    <h3 style="font-size:22px;margin-top:22px">Share recipes between devices (GitHub)</h3>
+    <p class="note">Recipes and photos are saved online in your private GitHub storage, so your phone and computer show the same recipes. Paste your GitHub key here once on each device.</p>
+    <label for="fGh">GitHub key</label>
+    <input id="fGh" type="password" autocomplete="off" placeholder="github_pat_…">
+    <label for="fRepo">GitHub storage</label>
+    <input id="fRepo" autocomplete="off" placeholder="OFCUSA/My-recipes-data">
+    <div class="acts" style="margin-top:10px"><button type="button" class="pri" id="bGh">Save &amp; sync now</button></div>
+    <div class="status" id="gStatus"></div>
     <h3 style="font-size:22px;margin-top:22px">Backup</h3>
     <p class="note">Recipes and photos are saved in this browser on this device. Download a backup file regularly, and use Restore to move your recipes to another phone or computer.</p>
     <div class="acts"><button type="button" class="gold" id="bExport">Download backup</button><label class="btnlike" for="fRestore">Restore from backup</label><input id="fRestore" type="file" accept=".json,application/json" hidden></div>
@@ -570,19 +580,113 @@ const del=(s,id)=>tx(s,"readwrite",st=>st.delete(id));
 const photoURL=new Map();
 blobURL=id=>photoURL.get(id)||"";
 async function reload(){
-  recipes=(await getAll("recipes")).map(r=>({...r}));
+  recipes=(await getAll("recipes")).filter(r=>!r._deleted).map(r=>({...r}));
   render();
+}
+
+/* ---------- online storage in a private GitHub repository ---------- */
+const GHK="my-recipes-gh-token",GHR="my-recipes-gh-repo",DEF_REPO="OFCUSA/My-recipes-data";
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k)||"";v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch{return ""}};
+const ghOn=()=>!!ls(GHK);
+const ghRepo=()=>ls(GHR)||DEF_REPO;
+const utf8b64=s=>btoa(unescape(encodeURIComponent(s)));
+const b64utf8=s=>decodeURIComponent(escape(atob(s.replace(/\s/g,""))));
+const EXT={"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/gif":"gif"};
+const MIME={jpg:"image/jpeg",jpeg:"image/jpeg",png:"image/png",webp:"image/webp",gif:"image/gif"};
+async function gh(method,path,body){
+  const r=await fetch(`https://api.github.com/repos/${ghRepo()}${path}`,{method,headers:{Authorization:"Bearer "+ls(GHK),Accept:"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28",...(body?{"Content-Type":"application/json"}:{})},body:body?JSON.stringify(body):undefined,cache:"no-store"});
+  if(!r.ok){const e=new Error(r.status===401?"GitHub key not valid":r.status===404?"GitHub storage not found (check the key's access)":"GitHub error "+r.status);e.status=r.status;throw e}
+  const t=await r.text();return t?JSON.parse(t):null;
+}
+const encPath=p=>p.split("/").map(encodeURIComponent).join("/");
+async function ghPut(path,b64,sha,msg){
+  try{return (await gh("PUT","/contents/"+encPath(path),{message:msg,content:b64,...(sha?{sha}:{})})).content.sha}
+  catch(e){
+    if(e.status===409||e.status===422){ // changed elsewhere: take its sha and write ours on top
+      let cur=null;try{cur=await gh("GET","/contents/"+encPath(path))}catch{}
+      return (await gh("PUT","/contents/"+encPath(path),{message:msg,content:b64,...(cur?.sha?{sha:cur.sha}:{})})).content.sha;
+    }
+    throw e;
+  }
+}
+async function ghDel(path,sha,msg){
+  try{await gh("DELETE","/contents/"+encPath(path),{message:msg,sha})}
+  catch(e){if(e.status===404)return;if(e.status===409||e.status===422){const cur=await gh("GET","/contents/"+encPath(path)).catch(()=>null);if(cur?.sha)await gh("DELETE","/contents/"+encPath(path),{message:msg,sha:cur.sha});return}throw e}
+}
+const clean=r=>{const o={...r};delete o._sha;delete o._dirty;delete o._deleted;return o};
+function syncNote(t,err){const n=$("sync");if(n){n.textContent=t;n.className=err?"syncerr":""}}
+let syncing=null;
+async function pushRecipe(r){
+  const sha=await ghPut(`recipes/${r.id}.json`,utf8b64(JSON.stringify(clean(r),null,1)),r._sha,"Save "+(r.title||r.id));
+  await put("recipes",{...r,_sha:sha,_dirty:false});
+}
+async function pushPhoto(p){
+  if(p.path)return;
+  const path=`photos/${p.id}.${EXT[p.blob.type]||"jpg"}`;
+  await ghPut(path,await b64(p.blob),null,"Add photo");
+  await put("photos",{...p,path});
+}
+async function syncNow(){
+  if(!ghOn()){syncNote("Saved on this device only. Add a GitHub key in Settings & backup to share recipes between devices.");return}
+  if(syncing)return syncing;
+  syncing=(async()=>{
+    syncNote("Syncing…");
+    try{
+      const tree=(await gh("GET","/git/trees/main?recursive=1")).tree||[];
+      const remote=new Map(),rphotos=new Map();let catFile=null;
+      for(const f of tree){
+        let m=f.path.match(/^recipes\/(.+)\.json$/);if(m){remote.set(m[1],f.sha);continue}
+        m=f.path.match(/^photos\/([^/.]+)\.(\w+)$/);if(m){rphotos.set(m[1],{path:f.path,sha:f.sha,ext:m[2].toLowerCase()});continue}
+        if(f.path==="categories.json")catFile=f;
+      }
+      const local=await getAll("recipes");
+      const keep=new Set(remote.keys());
+      // 1. send this device's changes
+      for(const r of local){
+        if(r._deleted){if(r._sha)await ghDel(`recipes/${r.id}.json`,r._sha,"Delete "+(r.title||r.id));await del("recipes",r.id);remote.delete(r.id);continue}
+        if(r._dirty||!r._sha){await pushRecipe(r);remote.delete(r.id);keep.add(r.id)}
+      }
+      for(const p of await getAll("photos"))if(!p.path){await pushPhoto(p);rphotos.set(p.id,{path:"x"})}
+      const cm=(await getAll("meta")).find(x=>x.id==="categories");
+      if(cm&&cm._dirty){cm._sha=await ghPut("categories.json",utf8b64(JSON.stringify({list:cm.list})),catFile?.sha||cm._sha,"Categories");cm._dirty=false;await put("meta",cm)}
+      else if(catFile&&(!cm||cm._sha!==catFile.sha)){
+        const d=JSON.parse(b64utf8((await gh("GET","/git/blobs/"+catFile.sha)).content));
+        if(Array.isArray(d.list)&&d.list.length){cats=d.list.map(String);await put("meta",{id:"categories",list:cats,_sha:catFile.sha})}
+      }
+      // 2. bring in changes made elsewhere
+      const byId=new Map((await getAll("recipes")).map(r=>[r.id,r]));
+      for(const [id,sha] of remote){
+        const l=byId.get(id);if(l&&l._sha===sha)continue;
+        const d=JSON.parse(b64utf8((await gh("GET","/git/blobs/"+sha)).content));
+        await put("recipes",{...d,id,_sha:sha,_dirty:false});
+      }
+      for(const [id,l] of byId)if(l._sha&&!l._dirty&&!keep.has(id))await del("recipes",id);
+      // 3. photos used by recipes but not yet on this device
+      const have=new Set((await getAll("photos")).map(p=>p.id));
+      for(const r of await getAll("recipes"))for(const p of r.photos||[]){
+        if(have.has(p.id))continue;const rp=rphotos.get(p.id);if(!rp||!rp.sha)continue;
+        const bl=await (await fetch("data:"+(MIME[rp.ext]||"image/jpeg")+";base64,"+(await gh("GET","/git/blobs/"+rp.sha)).content.replace(/\s/g,""))).blob();
+        await put("photos",{id:p.id,blob:bl,path:rp.path});photoURL.set(p.id,URL.createObjectURL(bl));have.add(p.id);
+      }
+      await reload();
+      const t=new Date();syncNote(`Synced with GitHub at ${t.getHours()}:${String(t.getMinutes()).padStart(2,"0")}`);
+    }catch(e){syncNote("Not synced: "+e.message+". Your changes are kept on this device and sent next time.",true)}
+    finally{syncing=null}
+  })();
+  return syncing;
 }
 // same shape the page used on claude.ai
 db={
   collection:()=>({doc:id=>{id=id||uid();return{
-    set:async d=>{await put("recipes",{...d,id});await reload()},
-    delete:async()=>{const r=recipes.find(x=>x.id===id);await del("recipes",id);
-      for(const p of r?.photos||[]){if(!recipes.some(x=>x.id!==id&&(x.photos||[]).some(q=>q.id===p.id))){await del("photos",p.id);photoURL.delete(p.id)}}
-      await reload()}}}}),
-  doc:()=>({set:async d=>{await put("meta",{id:"categories",list:d.list})}})
+    set:async d=>{const old=(await getAll("recipes")).find(x=>x.id===id);await put("recipes",{...d,id,_sha:old?._sha,_dirty:true});await reload();syncNow()},
+    delete:async()=>{const old=(await getAll("recipes")).find(x=>x.id===id);
+      if(old?._sha)await put("recipes",{...old,_deleted:true});else await del("recipes",id);
+      await reload();syncNow()}}}}),
+  doc:()=>({set:async d=>{const old=(await getAll("meta")).find(x=>x.id==="categories");await put("meta",{id:"categories",list:d.list,_sha:old?._sha,_dirty:true});syncNow()}})
 };
-assets={upload:async b=>{const id=uid();await put("photos",{id,blob:b});photoURL.set(id,URL.createObjectURL(b));return{id}}};
+assets={upload:async b=>{const id=uid().replace(/-/g,"");await put("photos",{id,blob:b});photoURL.set(id,URL.createObjectURL(b));return{id}}};
+window.addEventListener("focus",()=>{if(idb)syncNow()});
+setInterval(()=>{if(idb&&document.visibilityState==="visible")syncNow()},5*60*1000);
 
 /* ---------- Claude API (your own key) ---------- */
 const KEY="my-recipes-api-key";
@@ -620,6 +724,13 @@ sample=async(input,opts={})=>{
 sample.limits=async()=>({images:true});
 
 /* ---------- settings & backup ---------- */
+$("bGh").onclick=async()=>{
+  ls(GHK,$("fGh").value.trim());ls(GHR,$("fRepo").value.trim()===DEF_REPO?"":$("fRepo").value.trim());
+  const st=$("gStatus");st.className="status";
+  if(!ghOn()){st.textContent="GitHub key removed: recipes stay on this device only.";syncNote("Saved on this device only.");return}
+  st.textContent="Syncing…";await syncNow();st.textContent=$("sync").textContent;st.className=$("sync").className==="syncerr"?"status err":"status";
+};
+$("bSet").addEventListener("click",()=>{$("fGh").value=ls(GHK);$("fRepo").value=ghRepo();$("gStatus").textContent=ghOn()?"A GitHub key is saved on this device.":"No GitHub key yet."});
 $("bSet").onclick=()=>{$("fKey").value=getKey();$("kStatus").textContent=getKey()?"A key is saved on this device.":"No key saved yet.";$("bStatus").textContent="";open("ovSet")};
 $("bKey").onclick=()=>{const v=$("fKey").value.trim();try{v?localStorage.setItem(KEY,v):localStorage.removeItem(KEY);$("kStatus").textContent=v?"Saved on this device.":"Key removed."}catch{$("kStatus").textContent="This browser won't let the page save the key."}};
 $("bExport").onclick=async()=>{
@@ -627,7 +738,7 @@ $("bExport").onclick=async()=>{
   try{
     const photos={};
     for(const p of await getAll("photos"))photos[p.id]="data:"+(p.blob.type||"image/jpeg")+";base64,"+await b64(p.blob);
-    const data={app:"my-recipes",version:1,exported:new Date().toISOString(),categories:cats,recipes:recipes.map(r=>({...r})),photos};
+    const data={app:"my-recipes",version:1,exported:new Date().toISOString(),categories:cats,recipes:recipes.map(clean),photos};
     const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:"application/json"}));
     const d=new Date();a.download=`my-recipes-backup-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}.json`;
     document.body.appendChild(a);a.click();a.remove();
@@ -645,11 +756,13 @@ $("fRestore").addEventListener("change",async e=>{
       for(const [id,url] of Object.entries(data.photos||{})){const b=await (await fetch(url)).blob();await put("photos",{id,blob:b});photoURL.set(id,URL.createObjectURL(b))}
       for(const r of data.recipes){
         const same=recipes.find(x=>x.title&&x.title.toLowerCase()===String(r.title||"").toLowerCase());
-        await put("recipes",{...r,id:same?same.id:(r.id||uid())});
+        const old=same?(await getAll("recipes")).find(x=>x.id===same.id):null;
+        await put("recipes",{...clean(r),id:same?same.id:(r.id||uid()),_sha:old?._sha,_dirty:true});
       }
       const merged=[...cats];for(const c of data.categories||[])if(!merged.includes(c))merged.push(c);
-      await put("meta",{id:"categories",list:merged});cats=merged;
-      await reload();st.textContent=`Restored ${data.recipes.length} recipes.`;
+      const om=(await getAll("meta")).find(x=>x.id==="categories");
+      await put("meta",{id:"categories",list:merged,_sha:om?._sha,_dirty:true});cats=merged;
+      await reload();st.textContent=`Restored ${data.recipes.length} recipes.`;syncNow();
     },"Restore");
   }catch(err){st.className="status err";st.textContent=err.message}
 });
@@ -665,6 +778,7 @@ render();
     catsLoaded=true;
     await reload();
     try{navigator.storage?.persist?.()}catch{}
+    syncNow();
   }catch(e){
     $("warn").innerHTML=`<div class="warn">This browser is not letting the app save data (private mode?). Recipes can't be saved here.</div>`;
   }
