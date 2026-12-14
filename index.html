@@ -107,6 +107,7 @@ details{margin-top:12px}summary{cursor:pointer}
 .syncerr{color:var(--red)}
 .catlist{display:grid;gap:8px;margin-top:10px}
 .catlist div{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:4px 4px 4px 14px}
+.cbtn{display:flex;gap:4px;flex:none}.cbtn button{min-width:44px;padding:0 10px;font-size:18px}.cbtn button:disabled{opacity:.3}
 @media(prefers-reduced-motion:no-preference){.rc{transition:transform .15s}.rc:hover{transform:translateY(-3px)}}
 </style>
 </head>
@@ -432,7 +433,7 @@ $("bNew").onclick=()=>openEditor();
 /* ---------- categories ---------- */
 function renderCatList(){
   const n={};recipes.forEach(r=>n[r.category]=(n[r.category]||0)+1);
-  $("catList").innerHTML=cats.map((c,i)=>`<div><span>${esc(c)} <span class="small">· ${n[c]||0} recipe${n[c]===1?"":"s"}</span></span>${n[c]||readOnly?"":`<button type="button" class="ghost" data-del="${i}">Remove</button>`}</div>`).join("");
+  $("catList").innerHTML=cats.map((c,i)=>`<div><span>${esc(c)} <span class="small">· ${n[c]||0} recipe${n[c]===1?"":"s"}</span></span><span class="cbtn">${readOnly?"":`<button type="button" class="ghost" data-mv="${i}" data-d="-1" aria-label="Move ${esc(c)} up"${i===0?" disabled":""}>↑</button><button type="button" class="ghost" data-mv="${i}" data-d="1" aria-label="Move ${esc(c)} down"${i===cats.length-1?" disabled":""}>↓</button>`}${n[c]||readOnly?"":`<button type="button" class="ghost" data-del="${i}">Remove</button>`}</span></div>`).join("");
 }
 async function saveCats(next){
   if(!db||!catsLoaded){alertMsg("Categories are still loading; try again in a moment.");return false}
@@ -450,6 +451,13 @@ $("catForm").addEventListener("submit",async e=>{
   if(await saveCats([...cats,v]))$("fNewCat").value="";
 });
 $("catList").addEventListener("click",e=>{
+  const mv=e.target.closest("[data-mv]");
+  if(mv){
+    const i=+mv.dataset.mv,d=+mv.dataset.d,j=i+d;if(j<0||j>=cats.length)return;
+    const next=cats.slice();[next[i],next[j]]=[next[j],next[i]];
+    saveCats(next).then(ok=>{if(ok){const t=document.querySelector(`#catList [data-mv="${j}"][data-d="${d}"]:not(:disabled)`)||document.querySelector(`#catList [data-mv="${j}"]:not(:disabled)`);if(t)t.focus()}});
+    return;
+  }
   const b=e.target.closest("[data-del]");if(!b)return;
   const c=cats[+b.dataset.del];
   saveCats(cats.filter(x=>x!==c)).then(ok=>{if(ok&&filter===c){filter="All";render()}});
