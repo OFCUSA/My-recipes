@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Recipe book</title>
-<meta name="claude:search" content="A personal recipe collection app with cards grouped by category such as pasta, sauces, meats, fish and desserts. Each recipe holds ingredients, method, notes and photos. A screenshot or photo of a recipe, or the text of a recipe web page, can be read by Claude to fill in the fields automatically. Looks like a cookbook index with a tomato-red header and photo cards.">
+<title>My recipes</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#b3261e">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -101,6 +102,8 @@ main .wrap{padding-top:22px;padding-bottom:60px}
 .chk{display:flex;gap:8px;align-items:center;font-weight:500;margin-top:12px}
 .chk input{width:22px;height:22px}
 .small{font-size:13px;color:var(--mute)}
+.btnlike{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:16px;margin:0;cursor:pointer}
+details{margin-top:12px}summary{cursor:pointer}
 .catlist{display:grid;gap:8px;margin-top:10px}
 .catlist div{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:4px 4px 4px 14px}
 @media(prefers-reduced-motion:no-preference){.rc{transition:transform .15s}.rc:hover{transform:translateY(-3px)}}
@@ -108,10 +111,11 @@ main .wrap{padding-top:22px;padding-bottom:60px}
 </head>
 <body>
 <header><div class="wrap">
-  <div><h1>Recipe book</h1><p id="count">Your recipes, all in one place</p></div>
+  <div><h1>My recipes</h1><p id="count">Your recipes, all in one place</p></div>
   <div class="acts">
     <button id="bImport" class="gold" type="button">Import recipe</button>
     <button id="bNew" type="button">+ New recipe</button>
+    <button id="bSet" type="button">Settings &amp; backup</button>
   </div>
 </div></header>
 <div class="bar"><div class="wrap">
@@ -164,9 +168,10 @@ main .wrap{padding-top:22px;padding-bottom:60px}
     </div>
     <div id="pWeb" hidden>
       <label for="fUrl">Recipe web address</label><input id="fUrl" type="url" placeholder="https://www.example.com/recipe">
+      <p class="small">Claude opens the page, picks out the recipe and ignores ads and comments.</p>
+      <details><summary class="small">Site blocked or behind a login? Paste the page text instead</summary>
       <label for="fPage">Page text</label>
-      <textarea id="fPage" rows="8" placeholder="On the recipe page press Ctrl+A then Ctrl+C, and paste here with Ctrl+V"></textarea>
-      <p class="small">This page is not allowed to download other websites by itself, so copy the recipe page's text and paste it here. Claude picks out the recipe and ignores ads and comments.</p>
+      <textarea id="fPage" rows="6" placeholder="On the recipe page press Ctrl+A then Ctrl+C, and paste here with Ctrl+V"></textarea></details>
     </div>
     <div class="status" id="iStatus"></div>
   </div>
@@ -183,6 +188,21 @@ main .wrap{padding-top:22px;padding-bottom:60px}
   </div>
 </div></div>
 
+<!-- settings -->
+<div class="ov" id="ovSet" role="dialog" aria-modal="true" aria-label="Settings"><div class="sheet" style="max-width:620px">
+  <div class="sh"><h2>Settings &amp; backup</h2><button type="button" class="ghost" data-close>Close</button></div>
+  <div class="sb">
+    <h3 style="font-size:22px;margin-top:16px">Claude API key</h3>
+    <p class="note">Import from a screenshot or a website uses Claude through your own Anthropic API key (create one at console.anthropic.com → API keys). It is kept only in this browser on this device and sent only to Anthropic. Each import costs a few cents.</p>
+    <div style="display:flex;gap:10px"><input id="fKey" type="password" autocomplete="off" placeholder="sk-ant-…" aria-label="Claude API key"><button type="button" class="pri" id="bKey">Save</button></div>
+    <div class="status" id="kStatus"></div>
+    <h3 style="font-size:22px;margin-top:22px">Backup</h3>
+    <p class="note">Recipes and photos are saved in this browser on this device. Download a backup file regularly, and use Restore to move your recipes to another phone or computer.</p>
+    <div class="acts"><button type="button" class="gold" id="bExport">Download backup</button><label class="btnlike" for="fRestore">Restore from backup</label><input id="fRestore" type="file" accept=".json,application/json" hidden></div>
+    <div class="status" id="bStatus"></div>
+  </div>
+</div></div>
+
 <!-- confirm -->
 <div class="ov" id="ovAsk" role="alertdialog" aria-modal="true"><div class="sheet" style="max-width:420px">
   <div class="sb"><p id="askMsg" style="font-size:18px;margin-top:20px"></p></div>
@@ -195,7 +215,8 @@ const DEFAULT_CATS=["Pasta","Sauces","Meats","Fish","Desserts","Cured meats","Ot
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const lines=s=>String(s||"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
-const blob=id=>"/_blob/"+encodeURIComponent(id);
+let blobURL=()=>"";
+const blob=id=>blobURL(id);
 
 let db=null,assets=null,sample=null;
 let recipes=[];      // [{id,...data}]
@@ -450,8 +471,9 @@ $("bImport").onclick=()=>{
   if(readOnly){alertMsg("You can view this recipe book but not add to it.");return}
   shotFile=null;$("shotPrev").innerHTML="";$("fShot").value="";$("fUrl").value="";$("fPage").value="";
   $("iStatus").className="status";
-  $("iStatus").textContent=sample?"":"Connecting to Claude… if this message stays, open the page from claude.ai while signed in.";
-  setMode(mode);open("ovImp");
+  setMode(mode);
+  $("iStatus").textContent=getKey()?"":"To read recipes with Claude, first add your Claude API key in Settings & backup.";
+  open("ovImp");
 };
 
 function shrink(file,max){
@@ -497,8 +519,13 @@ $("bRead").addEventListener("click",async()=>{
     if($("keepShot").checked)keep=img;
   }else{
     src=$("fUrl").value.trim();const page=$("fPage").value.trim();
-    if(!page){st.className="status err";st.textContent="Paste the recipe page's text first (Ctrl+A, Ctrl+C on the page, then Ctrl+V here).";$("fPage").focus();return}
-    input=prompt(`Source address: ${src||"unknown"}\nPage text:\n"""\n${page.slice(0,60000)}\n"""`);
+    if(page){
+      input=prompt(`Source address: ${src||"unknown"}\nPage text:\n"""\n${page.slice(0,60000)}\n"""`);
+    }else{
+      if(!/^https?:\/\/\S+$/i.test(src)){st.className="status err";st.textContent="Enter the recipe's web address (starting with https://).";$("fUrl").focus();return}
+      opts.webFetch=true;
+      input=prompt(`Use the web_fetch tool to open this page and read the recipe on it: ${src}`);
+    }
   }
   const btn=$("bRead");btn.disabled=true;st.textContent="Claude is reading the recipe…";
   try{
@@ -514,31 +541,133 @@ $("bRead").addEventListener("click",async()=>{
     $("eStatus").textContent="Filled in by Claude: check it, then save.";
   }catch(err){
     st.className="status err";
-    st.textContent=err.code==="not_granted"?"Permission to ask Claude was not given.":err.code==="rate_limited"?"Too many requests just now; wait a minute and try again.":"Could not read the recipe: "+(err.message||err.code||err);
+    const s=err.status;
+    st.textContent=err.code==="no_key"?err.message:s===401?"The Claude API key is not valid. Check it in Settings & backup.":s===429?"Too many requests just now; wait a minute and try again.":s===400&&/credit/i.test(err.message)?"Your Anthropic account has no credit left. Add credit at console.anthropic.com.":"Could not read the recipe: "+(err.message||err);
   }
   btn.disabled=false;
 });
 
-/* ---------- data ---------- */
+/* ---------- browser storage (IndexedDB) ---------- */
+const uid=()=>(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));
+let idb=null;
+function idbOpen(){
+  return new Promise((res,rej)=>{
+    const rq=indexedDB.open("my-recipes",1);
+    rq.onupgradeneeded=()=>{const d=rq.result;["recipes","meta","photos"].forEach(s=>{if(!d.objectStoreNames.contains(s))d.createObjectStore(s,{keyPath:"id"})})};
+    rq.onsuccess=()=>res(rq.result);rq.onerror=()=>rej(rq.error);
+  });
+}
+function tx(store,mode,fn){
+  return new Promise((res,rej)=>{
+    const t=idb.transaction(store,mode);const s=t.objectStore(store);let out;
+    const r=fn(s);if(r)r.onsuccess=()=>{out=r.result};
+    t.oncomplete=()=>res(out);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error||new Error("Storage is full"));
+  });
+}
+const getAll=s=>tx(s,"readonly",st=>st.getAll());
+const put=(s,v)=>tx(s,"readwrite",st=>st.put(v));
+const del=(s,id)=>tx(s,"readwrite",st=>st.delete(id));
+const photoURL=new Map();
+blobURL=id=>photoURL.get(id)||"";
+async function reload(){
+  recipes=(await getAll("recipes")).map(r=>({...r}));
+  render();
+}
+// same shape the page used on claude.ai
+db={
+  collection:()=>({doc:id=>{id=id||uid();return{
+    set:async d=>{await put("recipes",{...d,id});await reload()},
+    delete:async()=>{const r=recipes.find(x=>x.id===id);await del("recipes",id);
+      for(const p of r?.photos||[]){if(!recipes.some(x=>x.id!==id&&(x.photos||[]).some(q=>q.id===p.id))){await del("photos",p.id);photoURL.delete(p.id)}}
+      await reload()}}}}),
+  doc:()=>({set:async d=>{await put("meta",{id:"categories",list:d.list})}})
+};
+assets={upload:async b=>{const id=uid();await put("photos",{id,blob:b});photoURL.set(id,URL.createObjectURL(b));return{id}}};
+
+/* ---------- Claude API (your own key) ---------- */
+const KEY="my-recipes-api-key";
+const getKey=()=>{try{return localStorage.getItem(KEY)||""}catch{return ""}};
+let Anthropic=null;
+async function client(){
+  if(!Anthropic)Anthropic=(await import("https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk/+esm")).default;
+  return new Anthropic({apiKey:getKey(),dangerouslyAllowBrowser:true});
+}
+const b64=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(",")[1]);r.onerror=()=>rej(r.error);r.readAsDataURL(b)});
+sample=async(input,opts={})=>{
+  if(!getKey()){const e=new Error("Add your Claude API key in Settings & backup first.");e.code="no_key";throw e}
+  const c=await client();
+  const content=[];
+  for(const im of opts.images||[])content.push({type:"image",source:{type:"base64",media_type:im.type||"image/jpeg",data:await b64(im)}});
+  content.push({type:"text",text:input});
+  const messages=[{role:"user",content}];
+  const tools=opts.webFetch?[{type:"web_fetch_20260318",name:"web_fetch",max_uses:3}]:undefined;
+  for(let i=0;i<4;i++){
+    const m=await c.beta.messages.create({
+      model:"claude-opus-5-5",max_tokens:16000,
+      output_config:{effort:"low"},
+      betas:["server-side-fallback-2026-07-01"],fallbacks:"default",
+      messages,...(tools?{tools}:{})
+    });
+    if(m.stop_reason==="refusal"){throw new Error("Claude declined to read this recipe.")}
+    if(m.stop_reason==="pause_turn"){messages.push({role:"assistant",content:m.content});continue}
+    const fetchErr=m.content.find(b=>b.type==="web_fetch_tool_result"&&b.content?.type==="web_fetch_tool_error");
+    const text=m.content.filter(b=>b.type==="text").map(b=>b.text).join("");
+    if(!text.includes("{")&&fetchErr){const e=new Error("The website could not be opened ("+fetchErr.content.error_code+"). Paste the page text instead.");throw e}
+    return {text};
+  }
+  throw new Error("Claude took too long; try again.");
+};
+sample.limits=async()=>({images:true});
+
+/* ---------- settings & backup ---------- */
+$("bSet").onclick=()=>{$("fKey").value=getKey();$("kStatus").textContent=getKey()?"A key is saved on this device.":"No key saved yet.";$("bStatus").textContent="";open("ovSet")};
+$("bKey").onclick=()=>{const v=$("fKey").value.trim();try{v?localStorage.setItem(KEY,v):localStorage.removeItem(KEY);$("kStatus").textContent=v?"Saved on this device.":"Key removed."}catch{$("kStatus").textContent="This browser won't let the page save the key."}};
+$("bExport").onclick=async()=>{
+  const st=$("bStatus");st.className="status";st.textContent="Preparing backup…";
+  try{
+    const photos={};
+    for(const p of await getAll("photos"))photos[p.id]="data:"+(p.blob.type||"image/jpeg")+";base64,"+await b64(p.blob);
+    const data={app:"my-recipes",version:1,exported:new Date().toISOString(),categories:cats,recipes:recipes.map(r=>({...r})),photos};
+    const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:"application/json"}));
+    const d=new Date();a.download=`my-recipes-backup-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}.json`;
+    document.body.appendChild(a);a.click();a.remove();
+    st.textContent=`Backup downloaded: ${recipes.length} recipes, ${Object.keys(photos).length} photos.`;
+  }catch(e){st.className="status err";st.textContent="Backup failed: "+e.message}
+};
+$("fRestore").addEventListener("change",async e=>{
+  const f=e.target.files[0];e.target.value="";if(!f)return;
+  const st=$("bStatus");st.className="status";
+  try{
+    const data=JSON.parse(await f.text());
+    if(data.app!=="my-recipes"||!Array.isArray(data.recipes))throw new Error("This is not a My recipes backup file.");
+    ask(`Restore ${data.recipes.length} recipes from this backup? Recipes with the same name are replaced; your other recipes stay.`,async()=>{
+      st.textContent="Restoring…";
+      for(const [id,url] of Object.entries(data.photos||{})){const b=await (await fetch(url)).blob();await put("photos",{id,blob:b});photoURL.set(id,URL.createObjectURL(b))}
+      for(const r of data.recipes){
+        const same=recipes.find(x=>x.title&&x.title.toLowerCase()===String(r.title||"").toLowerCase());
+        await put("recipes",{...r,id:same?same.id:(r.id||uid())});
+      }
+      const merged=[...cats];for(const c of data.categories||[])if(!merged.includes(c))merged.push(c);
+      await put("meta",{id:"categories",list:merged});cats=merged;
+      await reload();st.textContent=`Restored ${data.recipes.length} recipes.`;
+    },"Restore");
+  }catch(err){st.className="status err";st.textContent=err.message}
+});
+
+/* ---------- start ---------- */
 render();
 (async()=>{
-  const w=$("warn");
-  const tm=setTimeout(()=>{w.innerHTML=`<div class="warn">Your recipes can't be reached yet. They will appear as soon as the connection answers.</div>`},10000);
-  try{db=await claude.use("db")}catch{db=null}
-  if(!db){clearTimeout(tm);w.innerHTML=`<div class="warn">This copy is not connected to Claude, so recipes can't be saved or read here. Open the page from claude.ai while signed in.</div>`;return}
-  try{const u=await claude.use("user");if(u){const ok=await u.can("data.write");if(ok===false){readOnly=true;$("bNew").hidden=true;$("bImport").hidden=true}}}catch{}
-  db.collection("recipes").onSnapshot(s=>{
-    recipes=s.docs.map(d=>({id:d.id,...d.data()}));
-    if(!s.metadata.fromCache){clearTimeout(tm);w.innerHTML=""}
-    render();
-  },e=>{clearTimeout(tm);w.innerHTML=`<div class="warn">Your recipes could not be loaded (${esc(e.code)}).</div>`});
-  db.doc("meta/categories").onSnapshot(s=>{
-    if(s.exists&&Array.isArray(s.data().list)&&s.data().list.length)cats=s.data().list.map(String);
-    if(!s.metadata.fromCache)catsLoaded=true;
-    render();if($("ovCat").classList.contains("on"))renderCatList();
-  },()=>{});
-  claude.use("assets").then(a=>{assets=a}).catch(()=>{});
-  claude.use("sample").then(s=>{sample=s}).catch(()=>{});
+  try{
+    idb=await idbOpen();
+    for(const p of await getAll("photos"))photoURL.set(p.id,URL.createObjectURL(p.blob));
+    const m=(await getAll("meta")).find(x=>x.id==="categories");
+    if(m&&Array.isArray(m.list)&&m.list.length)cats=m.list.map(String);
+    catsLoaded=true;
+    await reload();
+    try{navigator.storage?.persist?.()}catch{}
+  }catch(e){
+    $("warn").innerHTML=`<div class="warn">This browser is not letting the app save data (private mode?). Recipes can't be saved here.</div>`;
+  }
 })();
 }
 </script>

@@ -1,17 +1,27 @@
 # My recipes
 
-A personal recipe book in a single web page (`index.html`).
+A personal recipe book that runs in any web browser.
+
+**Open the app:** https://ofcusa.github.io/My-recipes/
 
 ## Features
 
 - Categories: Pasta, Sauces, Meats, Fish, Desserts, Cured meats, Others — add or remove your own at any time.
 - Each recipe has a name, category, servings, time, ingredients, method, notes, source and photos.
+- **Quantity multiplier** (½×, 1×, 2×, 3×, 4× or any number) and conversion of weights to grams, pounds or ounces.
 - **Import from a screenshot:** drop, choose or paste a photo of a recipe and Claude fills in the fields.
-- **Import from a website:** paste the recipe page's text and Claude extracts the recipe.
+- **Import from a website:** enter the recipe's address and Claude opens the page and extracts the recipe.
 - Search by name, ingredient or note.
 
-## Where it runs
+## Where your data lives
 
-The page is built as a Claude artifact. Saving recipes, uploading photos and reading recipes with Claude use
-the artifact platform's capabilities (`db`, `assets`, `sample`), so these features work only when the page
-is opened as an artifact on claude.ai. Opened elsewhere, the page loads but cannot save or import recipes.
+Recipes and photos are saved in the browser of each device (IndexedDB). Use **Settings & backup → Download backup**
+regularly, and **Restore from backup** to move recipes to another device.
+
+Screenshot and website import use Claude through your own Anthropic API key, entered in **Settings & backup**.
+The key is kept only in that browser and sent only to Anthropic.
+
+## Files
+
+- `index.html` — the web app (GitHub Pages).
+- `artifact/index.html` — the same app as a Claude artifact on claude.ai, where recipes are stored online by Claude.
