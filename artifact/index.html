@@ -92,6 +92,12 @@ main .wrap{padding-top:22px;padding-bottom:60px}
 .view h3{font-size:24px;margin:0 0 10px;padding-bottom:6px;border-bottom:2px solid var(--gold)}
 .scaler{display:flex;flex-wrap:wrap;gap:12px 24px;margin-top:16px;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:12px}
 .scaler .lbl{display:block;font-size:13px;font-weight:700;color:var(--mute);margin-bottom:6px}
+.tw{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}
+.ing{width:100%;border-collapse:collapse}
+.ing td{padding:7px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.ing td.q{white-space:nowrap;padding-right:16px;font-weight:700;font-variant-numeric:tabular-nums;width:1%;color:var(--red)}
+.tw b{font-weight:700}
+.tw .small{margin-top:4px}
 .seg{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .seg button{min-height:40px;padding:0 12px;border-radius:999px}
 .seg button[aria-pressed=true]{color:#b3261e;border:2px solid #b3261e;background:light-dark(#fdecea,#2a1614)}
@@ -282,7 +288,7 @@ const FR={"½":.5,"¼":.25,"¾":.75,"⅓":1/3,"⅔":2/3,"⅛":.125};
 // unit word -> grams per unit
 const W=[[/^(?:kg|kgs|kilos?|kilograms?|chili|chilogramm[io])$/i,1000],[/^(?:hg|etti|etto)$/i,100],
   [/^(?:g|gr|grs|grams?|grammes?|grammi|grammo)$/i,1],[/^(?:lb|lbs|pounds?|libbre?)$/i,453.592],[/^(?:oz|ounces?|once|oncia)$/i,28.3495]];
-const NUM="(\\d+(?:[.,]\\d+)?(?:\\s+\\d+\\/\\d+|\\s*[½¼¾⅓⅔⅛])?|\\d+\\/\\d+|[½¼¾⅓⅔⅛])";
+const NUM="(\\d+\\/\\d+|\\d+(?:[.,]\\d+)?(?:\\s+\\d+\\/\\d+|\\s*[½¼¾⅓⅔⅛])?|[½¼¾⅓⅔⅛])";
 const QRE=new RegExp(NUM+"(?:\\s*[-–]\\s*"+NUM+")?(\\s*)([a-zA-Zà-ù]+\\.?)?");
 function parseQ(s){
   s=s.trim();let v=0;
@@ -321,6 +327,68 @@ function convertLine(line,mul,unit){
   return line.slice(0,m.index)+out+line.slice(m.index+all.length);
 }
 
+/* ---------- total weight ---------- */
+// liquids: 1 ml counted as 1 g
+const LQ=[[/^(?:ml|mls|millilitri|millilitro|milliliters?|millilitres?|cc)$/i,1],[/^cl$/i,10],[/^dl$/i,100],[/^(?:l|lt|lts|litri|litro|liters?|litres?)$/i,1000]];
+// words after a bare number that mean it is not a weight
+const NOTW=/^(?:cups?|tazz[ae]|tazas?|tbsp|tsp|tbs|cucchia\w*|cdas?|cditas?|bustin\w*|pizzic\w*|spicch\w*|fett\w*|fogli\w*|ramett\w*|ramitas?|dientes?|pz|pezz\w*|uov[ao]|eggs?|huevos?|tuorl\w*|album\w*|mel[ae]|limon\w*|qb|q|cm|mm|gradi|cms?)$/i;
+function weighLine(line){
+  const ms=[...line.matchAll(new RegExp(QRE.source,"g"))].filter(x=>!/^0\d/.test(x[1])&&!/[a-zA-Zà-ù]$/.test(line.slice(0,x.index)));
+  if(!ms.length)return null;
+  const wd=x=>x[4]?x[4].replace(/\.$/,""):"";
+  for(const x of ms){const p=W.find(u=>u[0].test(wd(x)));if(p)return {g:parseQ(x[1])*p[1],k:"w",r:!!x[2]}}
+  for(const x of ms){const p=LQ.find(u=>u[0].test(wd(x)));if(p)return {g:parseQ(x[1])*p[1],k:"ml",r:!!x[2]}}
+  const x=ms[0],v=parseQ(x[1]);
+  if(v>=10&&!NOTW.test(wd(x)))return {g:v,k:"bare",r:!!x[2]};
+  return null;
+}
+function totalWeight(il,mul){
+  let g=0,ml=false,bare=false,range=false;const skip=[];
+  for(const l of il){const w=weighLine(l);if(!w){skip.push(l);continue}g+=w.g;if(w.k==="ml")ml=true;if(w.k==="bare")bare=true;if(w.r)range=true}
+  return {g:g*mul,ml,bare,range,skip,any:g>0};
+}
+function fmtTotal(g,unit){
+  if(unit==="lb")return fmtNum(g/453.592)+" lb";
+  if(unit==="oz")return fmtNum(g/28.3495)+" oz";
+  return String(Math.round(g)).replace(/\B(?=(\d{3})+(?!\d))/g,",")+" g"+(g>=1000?" ("+fmtNum(g/1000)+" kg)":"");
+}
+function totalText(t,unit){return (t.range?"about ":"")+fmtTotal(t.g,unit)}
+function totalHTML(il){
+  const t=totalWeight(il,scale.mul);if(!t.any)return "";
+  const notes=[];
+  if(t.ml)notes.push("liquids in ml counted as grams");
+  if(t.bare)notes.push("amounts with no unit counted as grams");
+  if(t.range)notes.push("ranges use the lower amount");
+  const sk=t.skip;
+  return `<div class="tw"><div><b>Total weight:</b> ${esc(totalText(t,scale.unit))}</div>`+
+    (notes.length?`<div class="small">${esc(notes.join("; "))}.</div>`:"")+
+    (sk.length?`<div class="small">Not counted (no weight given): ${esc(sk.map(l=>l.length>40?l.slice(0,38)+"…":l).join(", "))}</div>`:"")+`</div>`;
+}
+
+/* ---------- ingredient amount | name columns ---------- */
+const MEAS=/^(?:cups?|tazz[ae]|tazas?|tbsp|tsp|tbs|teaspoons?|tablespoons?|cucchia\w*|cdas?|cditas?|bustin\w*|pizzic\w*|spicch\w*|fett\w*|ramett\w*|ramitas?|pz|pezz\w*|cl|dl|cm|mm)$/i;
+function splitIng(line,mul,unit){
+  const ms=[...line.matchAll(new RegExp(QRE.source,"g"))].filter(x=>!/^0\d/.test(x[1])&&!/[a-zA-Zà-ù]$/.test(line.slice(0,x.index)));
+  const wd=x=>x[4]?x[4].replace(/\.$/,""):"";
+  const isW=x=>W.some(w=>w[0].test(wd(x)));
+  const m=ms.find(isW)||ms.find(x=>LQ.some(u=>u[0].test(wd(x))))||ms[0];
+  const clean=s=>s.replace(/\s+/g," ").replace(/\(\s*\)/g,"").replace(/:\s*\(/g," (").replace(/^[\s:.,;\-–]+|[\s:.,;\-–]+$/g,"").replace(/^(?:di|de|del|della|of)\s+/i,"").replace(/^d['’]\s*/i,"").trim();
+  if(!m){const qb=line.match(/^\s*q\.?\s*b\.?\s*/i)||line.match(/\s+q\.?\s*b\.?\s*$/i);
+    return qb?{q:"q.b.",n:clean(line.replace(qb[0]," "))}:{q:"",n:line.trim()}}
+  const [all,q1,q2,sp,word]=m;
+  const w=wd(m),per=W.find(u=>u[0].test(w)),hasU=!!word&&(!!per||LQ.some(u=>u[0].test(w))||MEAS.test(w));
+  const len=hasU?all.length:all.length-(sp||"").length-(word||"").length;
+  const raw=line.slice(m.index,m.index+len).trim();
+  let q;
+  if(per&&unit!=="orig")q=convertLine(raw,mul,unit);
+  else if(mul===1)q=raw;
+  else{const comma=/\d,\d/.test(q1);q=fmtNum(parseQ(q1)*mul,comma)+(q2?"–"+fmtNum(parseQ(q2)*mul,comma):"")+(hasU?sp+word:"")}
+  return {q,n:clean(line.slice(0,m.index)+" "+line.slice(m.index+len))||line.trim()};
+}
+function ingHTML(il){
+  return `<table class="ing"><tbody>${il.map(l=>{const s=splitIng(l,scale.mul,scale.unit);return `<tr><td class="q">${esc(s.q)}</td><td>${esc(s.n)}</td></tr>`}).join("")}</tbody></table>`;
+}
+
 /* ---------- view ---------- */
 function showRecipe(id){
   const r=recipes.find(x=>x.id===id);if(!r)return;
@@ -337,7 +405,7 @@ function showRecipe(id){
         <div><span class="lbl">Units</span><div class="seg" id="vUnit">${UNITS.map(u=>`<button type="button" data-u="${u[0]}">${u[1]}</button>`).join("")}</div></div>
       </div>
       <div class="cols">
-        <section><h3>Ingredients</h3><div id="vIng"></div></section>
+        <section><h3>Ingredients</h3><div id="vIng"></div><div id="vTot"></div></section>
         <section><h3>Method</h3>${lines(r.method).length?`<ol>${lines(r.method).map(l=>`<li>${esc(l.replace(/^\d+[.)]\s*/,""))}</li>`).join("")}</ol>`:`<p class="small">None written</p>`}</section>
       </div>
       ${r.notes?`<div class="notes">${esc(r.notes)}</div>`:""}
@@ -348,7 +416,8 @@ function showRecipe(id){
   scale.mul=1;
   const draw=()=>{
     const il=lines(r.ingredients);
-    $("vIng").innerHTML=il.length?`<ul>${il.map(l=>`<li>${esc(convertLine(l,scale.mul,scale.unit))}</li>`).join("")}</ul>`:`<p class="small">None listed</p>`;
+    $("vIng").innerHTML=il.length?ingHTML(il):`<p class="small">None listed</p>`;
+    $("vTot").innerHTML=totalHTML(il);
     const sv=String(r.servings||"");
     const sTxt=sv?"Serves "+(scale.mul===1?sv:sv.replace(/\d+(?:[.,]\d+)?/g,n=>fmtNum(parseFloat(n.replace(",","."))*scale.mul,n.includes(",")))):"";
     $("vServ").textContent=[sTxt,r.time].filter(Boolean).join(" · ");
@@ -374,6 +443,7 @@ function recipeText(r){
   const info=$("vServ")?$("vServ").textContent:"";if(info)out.push(info);
   const il=lines(r.ingredients).map(l=>"- "+convertLine(l,scale.mul,scale.unit));
   if(il.length)out.push("","INGREDIENTS"+(scale.mul!==1?" (x"+fmtNum(scale.mul)+")":""),...il);
+  {const t=totalWeight(lines(r.ingredients),scale.mul);if(t.any)out.push("Total weight: "+totalText(t,scale.unit))}
   const ml=lines(r.method).map((l,i)=>(i+1)+". "+l.replace(/^\d+[.)]\s*/,""));
   if(ml.length)out.push("","METHOD",...ml);
   if(r.notes)out.push("","NOTES",String(r.notes).trim());
