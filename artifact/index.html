@@ -832,5 +832,259 @@ refresh();
 })();
 }
 </script>
+<script>
+/* ---------- app language: English / Italiano / Español ---------- */
+{
+const D={
+"My recipes":["Le mie ricette","Mis recetas"],
+"Recipe book":["Ricettario","Recetario"],
+"Your recipes, all in one place":["Tutte le tue ricette in un unico posto","Todas tus recetas en un solo lugar"],
+"Import recipe":["Importa ricetta","Importar receta"],
+"+ New recipe":["+ Nuova ricetta","+ Nueva receta"],
+"Settings & backup":["Impostazioni e backup","Ajustes y copia de seguridad"],
+"Search recipes or ingredients":["Cerca ricette o ingredienti","Buscar recetas o ingredientes"],
+"Search recipes":["Cerca ricette","Buscar recetas"],
+"Recipe language":["Lingua delle ricette","Idioma de las recetas"],
+"Try again":["Riprova","Reintentar"],
+"Not translated yet: showing it as written.":["Non ancora tradotta: la mostro come scritta.","Todavía sin traducir: se muestra como está escrita."],
+"Permission to ask Claude was not given, so recipes show as written.":["Non è stato dato il permesso di chiedere a Claude, quindi le ricette appaiono come scritte.","No se dio permiso para preguntar a Claude, así que las recetas se muestran como están escritas."],
+"Claude is busy just now. Translated recipes are saved; wait a minute for the rest.":["Claude è occupato in questo momento. Le ricette tradotte sono salvate; aspetta un minuto per le altre.","Claude está ocupado ahora mismo. Las recetas traducidas están guardadas; espera un minuto para el resto."],
+"Recipes without a saved translation show as written. To translate them here, add your Claude API key in Settings & backup.":["Le ricette senza una traduzione salvata appaiono come scritte. Per tradurle qui, aggiungi la tua chiave API di Claude in Impostazioni e backup.","Las recetas sin traducción guardada se muestran como están escritas. Para traducirlas aquí, añade tu clave API de Claude en Ajustes y copia de seguridad."],
+"Language":["Lingua","Idioma"],
+"Categories":["Categorie","Categorías"],
+"All":["Tutte","Todas"],
+"+ Category":["+ Categoria","+ Categoría"],
+"Nothing here yet":["Ancora niente qui","Todavía no hay nada aquí"],
+"No recipe matches this category or search.":["Nessuna ricetta corrisponde a questa categoria o ricerca.","Ninguna receta coincide con esta categoría o búsqueda."],
+"Start your collection":["Inizia la tua raccolta","Empieza tu colección"],
+"Add a recipe by hand, or import one from a screenshot or a website.":["Aggiungi una ricetta a mano, o importala da uno screenshot o da un sito web.","Añade una receta a mano o impórtala desde una captura de pantalla o un sitio web."],
+"Recipe":["Ricetta","Receta"],
+"Edit recipe":["Modifica ricetta","Editar receta"],
+"New recipe":["Nuova ricetta","Nueva receta"],
+"Close":["Chiudi","Cerrar"],
+"Recipe name":["Nome della ricetta","Nombre de la receta"],
+"Category":["Categoria","Categoría"],
+"Servings":["Porzioni","Porciones"],
+"e.g. 4":["es. 4","p. ej. 4"],
+"Time":["Tempo","Tiempo"],
+"e.g. 1 h 30 min":["es. 1 h 30 min","p. ej. 1 h 30 min"],
+"Ingredients":["Ingredienti","Ingredientes"],
+"— one per line":["— uno per riga","— uno por línea"],
+"Method":["Procedimento","Preparación"],
+"— one step per line":["— un passaggio per riga","— un paso por línea"],
+"Notes":["Note","Notas"],
+"Source":["Fonte","Fuente"],
+"— website or book":["— sito web o libro","— sitio web o libro"],
+"Photos":["Foto","Fotos"],
+"— the main photo shows on the recipe card; use ◀ ▶ to change the order":["— la foto principale appare sulla scheda della ricetta; usa ◀ ▶ per cambiare l'ordine","— la foto principal aparece en la tarjeta de la receta; usa ◀ ▶ para cambiar el orden"],
+"Add photos":["Aggiungi foto","Añadir fotos"],
+"Cancel":["Annulla","Cancelar"],
+"Save recipe":["Salva ricetta","Guardar receta"],
+"Import a recipe":["Importa una ricetta","Importar una receta"],
+"From a screenshot":["Da uno screenshot","Desde una captura"],
+"From a website":["Da un sito web","Desde un sitio web"],
+"Take a screenshot or a photo of a recipe (book page, magazine, social post, handwritten card). Claude reads it and fills in name, ingredients, method and notes; you check it before saving.":["Fai uno screenshot o una foto di una ricetta (pagina di un libro, rivista, post social, biglietto scritto a mano). Claude la legge e compila nome, ingredienti, procedimento e note; tu la controlli prima di salvare.","Haz una captura de pantalla o una foto de una receta (página de un libro, revista, publicación en redes, tarjeta escrita a mano). Claude la lee y rellena el nombre, los ingredientes, la preparación y las notas; tú la revisas antes de guardar."],
+"Drop or paste an image here, or":["Trascina o incolla qui un'immagine, oppure","Arrastra o pega una imagen aquí, o"],
+"Choose screenshot":["Scegli screenshot","Elegir captura"],
+"Screenshot preview":["Anteprima screenshot","Vista previa de la captura"],
+"Also keep this image in the recipe's photos":["Tieni questa immagine anche tra le foto della ricetta","Guardar también esta imagen en las fotos de la receta"],
+"Recipe web address":["Indirizzo web della ricetta","Dirección web de la receta"],
+"Claude opens the page, picks out the recipe and ignores ads and comments.":["Claude apre la pagina, estrae la ricetta e ignora pubblicità e commenti.","Claude abre la página, extrae la receta e ignora anuncios y comentarios."],
+"Site blocked or behind a login? Paste the page text instead":["Sito bloccato o con accesso riservato? Incolla invece il testo della pagina","¿Sitio bloqueado o con inicio de sesión? Pega el texto de la página"],
+"Page text":["Testo della pagina","Texto de la página"],
+"On the recipe page press Ctrl+A then Ctrl+C, and paste here with Ctrl+V":["Nella pagina della ricetta premi Ctrl+A e poi Ctrl+C, e incolla qui con Ctrl+V","En la página de la receta pulsa Ctrl+A y luego Ctrl+C, y pega aquí con Ctrl+V"],
+"This page is not allowed to download other websites by itself, so copy the recipe page's text and paste it here. Claude picks out the recipe and ignores ads and comments.":["Questa pagina non può scaricare da sola altri siti web, quindi copia il testo della pagina della ricetta e incollalo qui. Claude estrae la ricetta e ignora pubblicità e commenti.","Esta página no puede descargar otros sitios web por sí misma, así que copia el texto de la página de la receta y pégalo aquí. Claude extrae la receta e ignora anuncios y comentarios."],
+"Read recipe":["Leggi ricetta","Leer receta"],
+"Add":["Aggiungi","Añadir"],
+"New category, e.g. Soups":["Nuova categoria, es. Zuppe","Nueva categoría, p. ej. Sopas"],
+"New category":["Nuova categoria","Nueva categoría"],
+"A category can be removed when no recipe uses it.":["Una categoria si può eliminare quando nessuna ricetta la usa.","Una categoría se puede eliminar cuando ninguna receta la usa."],
+"Remove":["Elimina","Quitar"],
+"Settings":["Impostazioni","Ajustes"],
+"Claude API key":["Chiave API di Claude","Clave API de Claude"],
+"Import from a screenshot or a website uses Claude through your own Anthropic API key (create one at console.anthropic.com → API keys). It is kept only in this browser on this device and sent only to Anthropic. Each import costs a few cents.":["L'importazione da screenshot o da sito web usa Claude tramite la tua chiave API Anthropic (creala su console.anthropic.com → API keys). Resta solo in questo browser su questo dispositivo e viene inviata solo ad Anthropic. Ogni importazione costa pochi centesimi.","La importación desde una captura o un sitio web usa Claude mediante tu propia clave API de Anthropic (créala en console.anthropic.com → API keys). Se guarda solo en este navegador de este dispositivo y solo se envía a Anthropic. Cada importación cuesta unos céntimos."],
+"Save":["Salva","Guardar"],
+"Share recipes between devices (GitHub)":["Condividi le ricette tra dispositivi (GitHub)","Compartir recetas entre dispositivos (GitHub)"],
+"Recipes and photos are saved online in your private GitHub storage, so your phone and computer show the same recipes. Paste your GitHub key here once on each device.":["Ricette e foto vengono salvate online nel tuo spazio privato su GitHub, così telefono e computer mostrano le stesse ricette. Incolla qui la tua chiave GitHub una volta su ogni dispositivo.","Las recetas y las fotos se guardan en línea en tu almacenamiento privado de GitHub, así tu teléfono y tu ordenador muestran las mismas recetas. Pega aquí tu clave de GitHub una vez en cada dispositivo."],
+"GitHub key":["Chiave GitHub","Clave de GitHub"],
+"GitHub storage":["Spazio GitHub","Almacenamiento de GitHub"],
+"Save & sync now":["Salva e sincronizza ora","Guardar y sincronizar ahora"],
+"Backup":["Backup","Copia de seguridad"],
+"Recipes and photos are saved in this browser on this device. Download a backup file regularly, and use Restore to move your recipes to another phone or computer.":["Ricette e foto sono salvate in questo browser su questo dispositivo. Scarica regolarmente un file di backup e usa Ripristina per spostare le ricette su un altro telefono o computer.","Las recetas y las fotos se guardan en este navegador de este dispositivo. Descarga una copia de seguridad con regularidad y usa Restaurar para pasar tus recetas a otro teléfono u ordenador."],
+"Download backup":["Scarica backup","Descargar copia"],
+"Restore from backup":["Ripristina da backup","Restaurar desde copia"],
+"Send recipe":["Invia ricetta","Enviar receta"],
+"Share (Messages, WhatsApp, Mail…)":["Condividi (Messaggi, WhatsApp, Mail…)","Compartir (Mensajes, WhatsApp, Correo…)"],
+"Text message (phone)":["SMS (telefono)","SMS (teléfono)"],
+"Email app":["App email","App de correo"],
+"Copy recipe text":["Copia testo ricetta","Copiar texto de la receta"],
+"Delete":["Elimina","Eliminar"],
+"Restore":["Ripristina","Restaurar"],
+"Send":["Invia","Enviar"],
+"Edit":["Modifica","Editar"],
+"Quantity":["Quantità","Cantidad"],
+"Custom multiplier":["Moltiplicatore personalizzato","Multiplicador personalizado"],
+"Units":["Unità","Unidades"],
+"As written":["Come scritto","Como está escrito"],
+"Grams":["Grammi","Gramos"],
+"Pounds":["Libbre","Libras"],
+"Ounces":["Once","Onzas"],
+"None written":["Nessun passaggio scritto","No hay pasos escritos"],
+"None listed":["Nessun ingrediente","No hay ingredientes"],
+"Total weight:":["Peso totale:","Peso total:"],
+"Remove photo":["Rimuovi foto","Quitar foto"],
+"Move photo left":["Sposta foto a sinistra","Mover foto a la izquierda"],
+"Move photo right":["Sposta foto a destra","Mover foto a la derecha"],
+"★ Main":["★ Principale","★ Principal"],
+"Make main":["Rendi principale","Hacer principal"],
+"INGREDIENTS":["INGREDIENTI","INGREDIENTES"],
+"METHOD":["PROCEDIMENTO","PREPARACIÓN"],
+"NOTES":["NOTE","NOTAS"],
+"Photo upload is not available in this view.":["Il caricamento delle foto non è disponibile in questa vista.","La subida de fotos no está disponible en esta vista."],
+"Saving is not available: open the page signed in to Claude.":["Salvataggio non disponibile: apri la pagina con l'accesso a Claude.","No se puede guardar: abre la página con la sesión de Claude iniciada."],
+"Give the recipe a name.":["Dai un nome alla ricetta.","Ponle un nombre a la receta."],
+"Saving…":["Salvataggio…","Guardando…"],
+"Categories are still loading; try again in a moment.":["Le categorie si stanno ancora caricando; riprova tra un momento.","Las categorías todavía se están cargando; inténtalo de nuevo en un momento."],
+"You can view this recipe book but not add to it.":["Puoi vedere questo ricettario ma non aggiungere ricette.","Puedes ver este recetario pero no añadir recetas."],
+"To read recipes with Claude, first add your Claude API key in Settings & backup.":["Per leggere le ricette con Claude, aggiungi prima la tua chiave API di Claude in Impostazioni e backup.","Para leer recetas con Claude, primero añade tu clave API de Claude en Ajustes y copia de seguridad."],
+"Reading recipes with Claude is not available in this view.":["La lettura delle ricette con Claude non è disponibile in questa vista.","Leer recetas con Claude no está disponible en esta vista."],
+"Choose, drop or paste a screenshot first.":["Prima scegli, trascina o incolla uno screenshot.","Primero elige, arrastra o pega una captura."],
+"Reading images is not available in this view.":["La lettura delle immagini non è disponibile in questa vista.","Leer imágenes no está disponible en esta vista."],
+"Enter the recipe's web address (starting with https://).":["Inserisci l'indirizzo web della ricetta (che inizia con https://).","Escribe la dirección web de la receta (empieza por https://)."],
+"Claude is reading the recipe…":["Claude sta leggendo la ricetta…","Claude está leyendo la receta…"],
+"No recipe was found in this image.":["Nessuna ricetta trovata in questa immagine.","No se encontró ninguna receta en esta imagen."],
+"No recipe was found in this text.":["Nessuna ricetta trovata in questo testo.","No se encontró ninguna receta en este texto."],
+"Saving the image…":["Salvataggio dell'immagine…","Guardando la imagen…"],
+"Filled in by Claude: check it, then save.":["Compilata da Claude: controllala, poi salva.","Rellenada por Claude: revísala y luego guarda."],
+"The Claude API key is not valid. Check it in Settings & backup.":["La chiave API di Claude non è valida. Controllala in Impostazioni e backup.","La clave API de Claude no es válida. Revísala en Ajustes y copia de seguridad."],
+"Too many requests just now; wait a minute and try again.":["Troppe richieste in questo momento; aspetta un minuto e riprova.","Demasiadas solicitudes ahora mismo; espera un minuto y vuelve a intentarlo."],
+"Your Anthropic account has no credit left. Add credit at console.anthropic.com.":["Il tuo account Anthropic non ha più credito. Aggiungi credito su console.anthropic.com.","Tu cuenta de Anthropic no tiene crédito. Añade crédito en console.anthropic.com."],
+"Add your Claude API key in Settings & backup first.":["Aggiungi prima la tua chiave API di Claude in Impostazioni e backup.","Primero añade tu clave API de Claude en Ajustes y copia de seguridad."],
+"Claude declined to read this recipe.":["Claude si è rifiutato di leggere questa ricetta.","Claude se negó a leer esta receta."],
+"Claude took too long; try again.":["Claude ci ha messo troppo; riprova.","Claude tardó demasiado; inténtalo de nuevo."],
+"Saved on this device only. Add a GitHub key in Settings & backup to share recipes between devices.":["Salvate solo su questo dispositivo. Aggiungi una chiave GitHub in Impostazioni e backup per condividere le ricette tra dispositivi.","Guardadas solo en este dispositivo. Añade una clave de GitHub en Ajustes y copia de seguridad para compartir recetas entre dispositivos."],
+"Syncing…":["Sincronizzazione…","Sincronizando…"],
+"GitHub key removed: recipes stay on this device only.":["Chiave GitHub rimossa: le ricette restano solo su questo dispositivo.","Clave de GitHub eliminada: las recetas se quedan solo en este dispositivo."],
+"Saved on this device only.":["Salvate solo su questo dispositivo.","Guardadas solo en este dispositivo."],
+"Checking what is wrong…":["Controllo del problema…","Comprobando qué falla…"],
+"A GitHub key is saved on this device.":["Su questo dispositivo è salvata una chiave GitHub.","Hay una clave de GitHub guardada en este dispositivo."],
+"No GitHub key yet.":["Nessuna chiave GitHub per ora.","Todavía no hay clave de GitHub."],
+"A key is saved on this device.":["Su questo dispositivo è salvata una chiave.","Hay una clave guardada en este dispositivo."],
+"No key saved yet.":["Nessuna chiave salvata per ora.","Todavía no hay ninguna clave guardada."],
+"That is a GitHub key, not a Claude key. Paste it in the GitHub key box further down and press Save & sync now.":["Questa è una chiave GitHub, non una chiave di Claude. Incollala nella casella Chiave GitHub più in basso e premi Salva e sincronizza ora.","Esa es una clave de GitHub, no de Claude. Pégala en la casilla Clave de GitHub más abajo y pulsa Guardar y sincronizar ahora."],
+"Saved on this device.":["Salvata su questo dispositivo.","Guardada en este dispositivo."],
+"Key removed.":["Chiave rimossa.","Clave eliminada."],
+"This browser won't let the page save the key.":["Questo browser non permette alla pagina di salvare la chiave.","Este navegador no deja que la página guarde la clave."],
+"Preparing backup…":["Preparazione del backup…","Preparando la copia…"],
+"This is not a My recipes backup file.":["Questo non è un file di backup di Le mie ricette.","Este no es un archivo de copia de Mis recetas."],
+"Restoring…":["Ripristino…","Restaurando…"],
+"Sharing is not available here. Use Gmail, WhatsApp or Copy.":["La condivisione non è disponibile qui. Usa Gmail, WhatsApp o Copia.","Compartir no está disponible aquí. Usa Gmail, WhatsApp o Copiar."],
+"Copied. Paste it into any message or email.":["Copiata. Incollala in qualsiasi messaggio o email.","Copiada. Pégala en cualquier mensaje o correo."],
+"Could not copy on this device.":["Impossibile copiare su questo dispositivo.","No se pudo copiar en este dispositivo."],
+"This browser is not letting the app save data (private mode?). Recipes can't be saved here.":["Questo browser non permette all'app di salvare dati (modalità privata?). Qui le ricette non si possono salvare.","Este navegador no deja que la app guarde datos (¿modo privado?). Aquí no se pueden guardar recetas."],
+"That is your Claude key, not a GitHub key. Paste the GitHub key here (it starts with github_pat_).":["Questa è la tua chiave di Claude, non una chiave GitHub. Incolla qui la chiave GitHub (inizia con github_pat_).","Esa es tu clave de Claude, no una clave de GitHub. Pega aquí la clave de GitHub (empieza por github_pat_)."],
+"This does not look like a complete GitHub key. A GitHub key starts with github_pat_ and has no spaces. Copy it again from GitHub and paste all of it.":["Non sembra una chiave GitHub completa. Una chiave GitHub inizia con github_pat_ e non ha spazi. Copiala di nuovo da GitHub e incollala tutta.","No parece una clave de GitHub completa. Una clave de GitHub empieza por github_pat_ y no tiene espacios. Cópiala de nuevo desde GitHub y pégala entera."],
+"Could not reach GitHub. Check the internet connection and try again.":["Impossibile raggiungere GitHub. Controlla la connessione a internet e riprova.","No se pudo conectar con GitHub. Revisa la conexión a internet y vuelve a intentarlo."],
+"GitHub says this key is not valid: it was copied incompletely, deleted, or has expired. Make a new key and paste all of it.":["GitHub dice che questa chiave non è valida: è stata copiata in parte, eliminata o è scaduta. Crea una nuova chiave e incollala tutta.","GitHub dice que esta clave no es válida: se copió incompleta, se eliminó o ha caducado. Crea una clave nueva y pégala entera."],
+"Connecting to Claude… if this message stays, open the page from claude.ai while signed in.":["Connessione a Claude… se questo messaggio resta, apri la pagina da claude.ai con l'accesso effettuato.","Conectando con Claude… si este mensaje no desaparece, abre la página desde claude.ai con la sesión iniciada."],
+"Paste the recipe page's text first (Ctrl+A, Ctrl+C on the page, then Ctrl+V here).":["Prima incolla il testo della pagina della ricetta (Ctrl+A, Ctrl+C sulla pagina, poi Ctrl+V qui).","Primero pega el texto de la página de la receta (Ctrl+A, Ctrl+C en la página y luego Ctrl+V aquí)."],
+"Permission to ask Claude was not given.":["Non è stato dato il permesso di chiedere a Claude.","No se dio permiso para preguntar a Claude."],
+"Your recipes can't be reached yet. They will appear as soon as the connection answers.":["Le tue ricette non sono ancora raggiungibili. Appariranno appena la connessione risponde.","Todavía no se puede acceder a tus recetas. Aparecerán en cuanto responda la conexión."],
+"This copy is not connected to Claude, so recipes can't be saved or read here. Open the page from claude.ai while signed in.":["Questa copia non è collegata a Claude, quindi qui le ricette non si possono salvare né leggere. Apri la pagina da claude.ai con l'accesso effettuato.","Esta copia no está conectada a Claude, así que aquí no se pueden guardar ni leer recetas. Abre la página desde claude.ai con la sesión iniciada."]
+};
+const pl=(n,a,b)=>+n===1?a:b;
+// patterns for text with numbers or names in it: [regex, Italian, Spanish]
+const P=[
+[/^(\d+) recipes? in (\d+) categories$/,(m,a,b)=>`${a} ${pl(a,"ricetta","ricette")} in ${b} categorie`,(m,a,b)=>`${a} ${pl(a,"receta","recetas")} en ${b} categorías`],
+[/^· (\d+) recipes?$/,(m,a)=>`· ${a} ${pl(a,"ricetta","ricette")}`,(m,a)=>`· ${a} ${pl(a,"receta","recetas")}`],
+[/\b(\d+) ingredients\b/g,"$1 ingredienti","$1 ingredientes"],
+[/^Serves /,"Porzioni: ","Porciones: "],
+[/^Total weight: /,"Peso totale: ","Peso total: "],
+[/(^|: )about (?=\d)/,"$1circa ","$1aprox. "],
+[/liquids in ml counted as grams/,"liquidi in ml contati come grammi","líquidos en ml contados como gramos"],
+[/amounts with no unit counted as grams/,"quantità senza unità contate come grammi","cantidades sin unidad contadas como gramos"],
+[/ranges use the lower amount/,"per gli intervalli si usa il valore minore","en los rangos se usa la cantidad menor"],
+[/^Not counted \(no weight given\): /,"Non contati (peso non indicato): ","No contados (sin peso indicado): "],
+[/^Source: /,"Fonte: ","Fuente: "],
+[/^Synced with GitHub at /,"Sincronizzato con GitHub alle ","Sincronizado con GitHub a las "],
+[/^Not synced: /,"Non sincronizzato: ","No sincronizado: "],
+[/\. Your changes are kept on this device and sent next time\.$/,". Le modifiche restano su questo dispositivo e verranno inviate la prossima volta.",". Tus cambios se quedan en este dispositivo y se enviarán la próxima vez."],
+[/GitHub key not valid/,"chiave GitHub non valida","clave de GitHub no válida"],
+[/GitHub storage not found \(check the key's access\)/,"spazio GitHub non trovato (controlla gli accessi della chiave)","almacenamiento de GitHub no encontrado (revisa los accesos de la clave)"],
+[/the GitHub key is missing a permission/,"alla chiave GitHub manca un permesso","a la clave de GitHub le falta un permiso"],
+[/GitHub error /,"errore GitHub ","error de GitHub "],
+[/^Uploading photo (\d+) of (\d+)…$/,"Caricamento foto $1 di $2…","Subiendo foto $1 de $2…"],
+[/^Upload failed: /,"Caricamento non riuscito: ","Error al subir: "],
+[/^Could not save categories: /,"Impossibile salvare le categorie: ","No se pudieron guardar las categorías: "],
+[/^Could not save: /,"Impossibile salvare: ","No se pudo guardar: "],
+[/^Could not delete: /,"Impossibile eliminare: ","No se pudo eliminar: "],
+[/^Could not read the recipe: /,"Impossibile leggere la ricetta: ","No se pudo leer la receta: "],
+[/^The recipe book is full: /,"Il ricettario è pieno: ","El recetario está lleno: "],
+[/^Backup failed: /,"Backup non riuscito: ","Error en la copia: "],
+[/^Delete “([\s\S]*)”\? This cannot be undone\.$/,"Eliminare “$1”? Non si può annullare.","¿Eliminar “$1”? No se puede deshacer."],
+[/^Sends “([\s\S]*)” at ([\d.]+)× quantities\.$/,"Invia “$1” con quantità ×$2.","Envía “$1” con cantidades ×$2."],
+[/^Sends “([\s\S]*)”\.$/,"Invia “$1”.","Envía “$1”."],
+[/^Backup downloaded: (\d+) recipes, (\d+) photos\.$/,"Backup scaricato: $1 ricette, $2 foto.","Copia descargada: $1 recetas, $2 fotos."],
+[/^Restore (\d+) recipes from this backup\? Recipes with the same name are replaced; your other recipes stay\.$/,"Ripristinare $1 ricette da questo backup? Le ricette con lo stesso nome vengono sostituite; le altre restano.","¿Restaurar $1 recetas de esta copia? Las recetas con el mismo nombre se sustituyen; las demás se quedan."],
+[/^Restored (\d+) recipes\.$/,"Ripristinate $1 ricette.","Restauradas $1 recetas."],
+[/^Move (.+) up$/,"Sposta $1 su","Subir $1"],
+[/^Move (.+) down$/,"Sposta $1 giù","Bajar $1"],
+[/^Your recipes could not be loaded \((.*)\)\.$/,"Impossibile caricare le ricette ($1).","No se pudieron cargar tus recetas ($1)."]
+];
+const LN={English:["inglese","inglés"],Italian:["italiano","italiano"],Spanish:["spagnolo","español"]};
+P.push(
+[/^Translating to (\w+): (\d+) of (\d+) ready\. This is done once, then saved\.$/,(m,l,a,b)=>`Traduzione in ${LN[l]?LN[l][0]:l}: ${a} di ${b} pronte. Si fa una volta sola, poi resta salvata.`,(m,l,a,b)=>`Traduciendo al ${LN[l]?LN[l][1]:l}: ${a} de ${b} listas. Se hace una sola vez y queda guardado.`],
+[/^Translating to (\w+)… showing it as written until it is ready\.$/,(m,l)=>`Traduzione in ${LN[l]?LN[l][0]:l}… la mostro come scritta finché non è pronta.`,(m,l)=>`Traduciendo al ${LN[l]?LN[l][1]:l}… se muestra como está escrita hasta que esté lista.`],
+[/^(\d+) recipes? (?:is|are) not translated yet\. /,(m,a)=>`${a} ${pl(a,"ricetta non è ancora tradotta","ricette non sono ancora tradotte")}. `,(m,a)=>`${a} ${pl(a,"receta aún no está traducida","recetas aún no están traducidas")}. `],
+[/Add your Claude API key in Settings & backup to translate\.$/,"Aggiungi la tua chiave API di Claude in Impostazioni e backup per tradurle.","Añade tu clave API de Claude en Ajustes y copia de seguridad para traducirlas."],
+[/Open the page from claude\.ai while signed in to translate\.$/,"Apri la pagina da claude.ai con l'accesso effettuato per tradurle.","Abre la página desde claude.ai con la sesión iniciada para traducirlas."],
+[/^(\d+) recipes? could not be translated and show as written\.$/,(m,a)=>`${a} ${pl(a,"ricetta non si è potuta tradurre e appare come scritta","ricette non si sono potute tradurre e appaiono come scritte")}.`,(m,a)=>`${a} ${pl(a,"receta no se pudo traducir y se muestra como está escrita","recetas no se pudieron traducir y se muestran como están escritas")}.`],
+[/^Translation stopped: /,"Traduzione interrotta: ","Traducción detenida: "]
+);
+const LONG=Object.keys(D).filter(k=>k.length>25);
+// follows the flag buttons the app already has ("" = as written = English labels)
+const pick=()=>{const b=document.querySelector("#langs [aria-pressed=\"true\"]");let l=b?b.dataset.lang:null;if(l==null){try{l=localStorage.getItem("rb-lang")}catch{}}return l==="it"||l==="es"?l:"en"};
+let lang=pick();
+function tr(s){
+  if(lang==="en"||!s)return s;
+  const m=s.match(/^(\s*)([\s\S]*?)(\s*)$/),core=m[2];if(!core)return s;
+  const i=lang==="it"?0:1;
+  if(D[core])return m[1]+D[core][i]+m[3];
+  let out=core;
+  for(const p of P)out=out.replace(p[0],p[1+i]);
+  for(const k of LONG)if(out.includes(k))out=out.split(k).join(D[k][i]);
+  return m[1]+out+m[3];
+}
+// recipe content written by you is never translated
+const SKIP=".t,.rc h3,.cat,#vIng,.cols ol,.notes,.src a,textarea,option,script,style,#chips small";
+const ATTRS=["placeholder","aria-label","title","alt"];
+const seen=new WeakMap(); // node -> {key:[english, shown]}
+function fix(node,key,get,set){
+  const cur=get();if(cur==null)return;
+  let rec=seen.get(node);if(!rec){rec={};seen.set(node,rec)}
+  const r=rec[key];const src=r&&r[1]===cur?r[0]:cur;
+  const out=tr(src);rec[key]=[src,out];
+  if(out!==cur)set(out);
+}
+function doText(n){const p=n.parentElement;if(!p||p.closest(SKIP))return;fix(n,"t",()=>n.data,v=>{n.data=v})}
+function doAttr(el,a){if(el.closest(SKIP)&&el.tagName!=="TEXTAREA")return;fix(el,a,()=>el.getAttribute(a),v=>el.setAttribute(a,v))}
+function walk(root){
+  if(root.nodeType===3)return doText(root);
+  if(root.nodeType!==1)return;
+  for(const a of ATTRS)if(root.hasAttribute(a))doAttr(root,a);
+  const w=document.createTreeWalker(root,5);let n;
+  while((n=w.nextNode())){if(n.nodeType===3)doText(n);else for(const a of ATTRS)if(n.hasAttribute(a))doAttr(n,a)}
+}
+new MutationObserver(ms=>{for(const m of ms){
+  if(m.type==="characterData")doText(m.target);
+  else if(m.type==="attributes")doAttr(m.target,m.attributeName);
+  else m.addedNodes.forEach(walk);
+}}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:ATTRS});
+const title0=document.title;
+function apply(){document.documentElement.lang=lang;document.title=tr(title0);walk(document.body)}
+document.addEventListener("click",e=>{if(e.target.closest("[data-lang]"))setTimeout(()=>{const l=pick();if(l!==lang){lang=l;apply()}},0)});
+apply();
+}
+</script>
 </body>
 </html>
